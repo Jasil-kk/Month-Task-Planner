@@ -1,5 +1,6 @@
 import { Calendar } from "./components/calendar/Calendar";
 import { TaskProvider } from "./context/TaskContext";
+import { TaskFilters } from "./components/filter/TaskFilters";
 
 function App() {
   return (
@@ -9,8 +10,11 @@ function App() {
           Month Task Planner
         </h1>
 
-        <div className="mt-5 w-full flex">
+        <div className="mt-5 w-full flex flex-col md:flex-row gap-2">
+          <TaskFilters />
+          <div className="flex-1 overflow-auto">
           <Calendar />
+          </div>
         </div>
       </div>
     </TaskProvider>

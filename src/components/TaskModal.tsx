@@ -48,7 +48,6 @@ export const TaskModal: React.FC<Props> = ({
   const handleSave = () => {
     if (!name.trim()) return alert("Provide task name");
     if (start > end) {
-      // swap
       const s = start;
       setStart(end);
       setEnd(s);

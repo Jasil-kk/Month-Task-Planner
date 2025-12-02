@@ -35,7 +35,6 @@ export const Calendar: React.FC = () => {
     onDayMouseUp,
     taskSegments,
     tasksWithLanes,
-    tasks,
     onEditTask,
     onTaskRightHandleMouseDown,
     modalOpen,
@@ -46,14 +45,13 @@ export const Calendar: React.FC = () => {
     setModalInitial,
     handleSave,
     onDayMouseEnterDuringDrag,
+    filteredTasks,
   } = useCalendar();
 
   const { updateTask } = useTasksContext();
 
-  // gridRef used to measure widths/heights for snapping
   const gridRef = useRef<HTMLDivElement | null>(null);
 
-  // store info about drag start (task id + initial start index) if needed
   const draggingRef = useRef<{
     taskId: string | null;
     startIndex: number | null;
@@ -72,7 +70,7 @@ export const Calendar: React.FC = () => {
     const { taskId } = data;
     if (!taskId) return;
 
-    const task = tasks.find((t) => t.id === taskId);
+    const task = filteredTasks.find((t) => t.id === taskId);
     if (!task) return;
 
     const startIndex = days.findIndex(
@@ -98,7 +96,6 @@ export const Calendar: React.FC = () => {
       return;
     }
 
-    // measure grid
     const gridNode = gridRef.current;
     const gridWidth = gridNode ? gridNode.clientWidth : 0;
     const gridHeight = gridNode ? gridNode.clientHeight : 0;
@@ -106,24 +103,20 @@ export const Calendar: React.FC = () => {
     const dayWidth = gridWidth ? gridWidth / 7 : 0;
     const weekHeight = gridHeight ? gridHeight / numWeeks : DAY_CELL_HEIGHT_PX;
 
-    // event.delta contains total px moved from drag start
     const deltaX = event.delta?.x ?? 0;
     const deltaY = event.delta?.y ?? 0;
 
-    // compute shifts
     const dayShiftFromX = dayWidth ? Math.round(deltaX / dayWidth) : 0;
     const weekShiftFromY = weekHeight ? Math.round(deltaY / weekHeight) : 0;
     const totalShiftDays = dayShiftFromX + weekShiftFromY * 7;
 
-    // find task
-    const task = tasks.find((t) => t.id === taskId);
+    const task = filteredTasks.find((t) => t.id === taskId);
     if (!task) {
       draggingRef.current = { taskId: null, startIndex: null };
       return;
     }
 
     if (type === "task") {
-      // move start & end by totalShiftDays (preserve duration)
       if (totalShiftDays === 0) {
         draggingRef.current = { taskId: null, startIndex: null };
         return;
@@ -138,7 +131,6 @@ export const Calendar: React.FC = () => {
       );
       updateTask(taskId, { start: newStart, end: newEnd });
     } else if (type === "resize") {
-      // resizing should only consider horizontal movement (dayShiftFromX)
       if (dayShiftFromX === 0) {
         draggingRef.current = { taskId: null, startIndex: null };
         return;
@@ -154,7 +146,7 @@ export const Calendar: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto border rounded-md overflow-hidden p-1">
+    <div className="w-full min-w-[700px] max-w-5xl mx-auto border rounded-md overflow-hidden p-1">
       <div className="flex items-center justify-between p-3 border-b bg-gray-50">
         <div className="flex gap-2">
           <button onClick={prevMonth} className="px-3 py-1 border rounded">
@@ -252,7 +244,7 @@ export const Calendar: React.FC = () => {
                   name={seg.name}
                   pointerEvents="auto"
                   onClick={() => {
-                    const orig = tasks.find((x) => x.id === seg.taskId);
+                    const orig = filteredTasks.find((x) => x.id === seg.taskId);
                     if (orig) onEditTask(orig);
                   }}
                   onRightHandleMouseDown={() => {

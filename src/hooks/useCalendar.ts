@@ -19,7 +19,7 @@ const MAX_LANES = 6;
 
 export const useCalendar = () => {
   const [currentMonth, setCurrentMonth] = useState<Date>(new Date());
-  const { tasks, addTask, updateTask } = useTasksContext();
+  const { tasks, addTask, updateTask, filteredTasks } = useTasksContext();
 
   const monthStart = startOfMonth(currentMonth);
   const monthEnd = endOfMonth(monthStart);
@@ -61,7 +61,7 @@ export const useCalendar = () => {
   const prevMonth = () => setCurrentMonth(subMonths(currentMonth, 1));
 
   const tasksWithIndices = useMemo(() => {
-    const list = tasks.map((t) => {
+    const list = filteredTasks.map((t) => {
       const startDate = parseISO(t.start);
       const endDate = parseISO(t.end);
 
@@ -90,7 +90,7 @@ export const useCalendar = () => {
     return list.filter(Boolean) as Array<
       TaskItem & { startIndex: number; endIndex: number }
     >;
-  }, [tasks, days, gridStart, gridEnd]);
+  }, [filteredTasks, days, gridStart, gridEnd]);
 
   const tasksWithLanes = useMemo(() => {
     const tasksSorted = [...tasksWithIndices].sort((a, b) =>
@@ -200,7 +200,7 @@ export const useCalendar = () => {
     if (!mouseDownRef.current || !resizingTaskIdRef.current) return;
     const newEnd = toISO(date);
     const tid = resizingTaskIdRef.current;
-    const task = tasks.find((t) => t.id === tid);
+    const task = filteredTasks.find((t) => t.id === tid);
     if (!task) return;
     const start = task.start;
     const endISO = newEnd >= start ? newEnd : start;
@@ -279,7 +279,7 @@ export const useCalendar = () => {
     const shiftBy = hoveredIndex - originIndex;
 
     const taskId = draggingTaskIdRef.current;
-    const task = tasks.find((t) => t.id === taskId);
+    const task = filteredTasks.find((t) => t.id === taskId);
     if (!task) return;
 
     const newStart = format(
@@ -334,5 +334,6 @@ export const useCalendar = () => {
     onTaskMouseDown,
     onDayMouseEnterDuringDrag,
     isDragging,
+    filteredTasks,
   };
 };
